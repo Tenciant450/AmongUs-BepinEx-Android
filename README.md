@@ -23,6 +23,13 @@ Among Us 的 Android 版本体是 IL2CPP + arm64-v8a（Unity 2022.3.62f3，metad
 
 > 本仓库**不包含**游戏本体、整合好的 APK 或任何 Among Us 资源文件。请使用你自己购买/拥有的副本。
 
+### 下载
+
+运行时附件在 [Releases](https://github.com/Tenciant450/AmongUs-BepinEx-Android/releases/tag/v1.1.0)：
+`BepInEx-arm64-part1-runtime.zip`（core / dotnet11 / clr）与 `BepInEx-arm64-part2-interop.zip`
+（interop / unity-libs / game / config / plugins），两卷解压到**同一个** `BepInEx` 目录，
+安装步骤见 `Install.txt`。装好整合包的用户不需要这两个 zip，它们只用于手动更新运行时或自己打包。
+
 ### 特性
 
 - **单 APK 安装**：不需要 Split 安装器、不需要 root、不需要电脑。
@@ -53,7 +60,7 @@ libmain.so (替换 APK 原生库)
   └─ JNI_OnLoad → dlopen 真正的 libmain.so
   └─ Dobby inline hook il2cpp_init
         └─ my_il2cpp_init
-             ├─ resolve_root(): /storage/emulated/0/Android/data/com.innersloth.spacemafia/files/.BepInEx 优先，未授权回退 Android/data
+             ├─ resolve_root(): getExternalFilesDir()/.BepInEx → /storage/emulated/0/Android/data/com.innersloth.spacemafia/files/.BepInEx → /storage/emulated/0/.BepInEx
              ├─ ensure_payload(): assets/bepinex.tar.gz 解包
              ├─ 设 BEPINEX_ROOT / DOORSTOP_* / MONOMOD_DMD_TYPE=cecil / DOTNET_EnableWriteXorExecute=0
              └─ Doorstop → hostfxr → CoreCLR → BepInEx.Unity.IL2CPP
