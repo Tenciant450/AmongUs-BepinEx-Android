@@ -121,6 +121,33 @@ src/java/            SafBridge.java：SAF Fragment，结果写文件
 /storage/emulated/0/Android/data/com.innersloth.spacemafia/files/.BepInEx/arm64hook.log    转义层 / SAF / PE 修复
 ```
 
+### 容器环境（OurPlay 等，无 GMS 设备）
+
+华为这类没有 GMS 的机器通常靠 OurPlay（`com.excean.splay`）跑游戏。容器会把
+`getExternalFilesDir()` 重定向到宿主，所以真实的插件目录变成：
+
+```
+/storage/emulated/0/Android/data/com.excean.splay/gameplugins/com.innersloth.spacemafia/files/.BepInEx/plugins/
+```
+
+判断依据：游戏自己写的 `player.amogus`、`settings.amogus`、`regionInfo.json` 就在那个 `files/` 里，
+而 `persistentDataPath` 在 Android 上等于 `getExternalFilesDir(null)`，所以 `.BepInEx` 必然建在同一层。
+
+步骤：
+
+1. **先把改装包装进容器并启动一次**，等它自解包完成，`files/` 下出现 `.BepInEx/` 和 `boot.log`。
+2. 再用能读写 `Android/data` 的工具（MT 管理器 + SAF 授权、或容器自带的文件入口）把 dll 丢进 `plugins/`。
+3. 重启游戏，`LogOutput.log` 出现 `Chainloader startup complete` 即成功。
+
+排障顺序：
+
+- `files/` 下没有 `.BepInEx` → stub 没跑起来，先确认装的是改装包而不是商店原版。
+- 有 `.BepInEx` 但没有 `LogOutput.log` → 注入成功、卡在解包或根目录判定，看 `boot.log` 的 `external candidate:` 行。
+- `boot.log` 也没有 → `JNI_OnLoad` 没进，容器的虚拟加载器可能没走正常 `dlopen` 路径。
+
+注意 `/storage/emulated/0/.com.excean.splay`（带点，隐藏）是容器的虚拟 sdcard 根，只有 `apk/`、`extra/`、`game_res/`，
+不是插件目录；`extra/<包名>/` 通常为空，别往那儿放。
+
 ### 声明
 
 仅用于学习和自己设备的 Mod 开发。请勿分发游戏本体或整合包；使用前请确认符合游戏的
@@ -213,6 +240,33 @@ src/java/            SafBridge.java: SAF fragment, writes the result to a file
 /storage/emulated/0/Android/data/com.innersloth.spacemafia/files/.BepInEx/boot.log         injection / CLR bootstrap
 /storage/emulated/0/Android/data/com.innersloth.spacemafia/files/.BepInEx/arm64hook.log    translation layer / SAF / PE fixes
 ```
+
+### Container runtimes (OurPlay and similar, no-GMS devices)
+
+On devices without GMS, the game usually runs inside a container such as OurPlay
+(`com.excean.splay`). The container redirects `getExternalFilesDir()` to the host, so the real
+plugin folder is:
+
+```
+/storage/emulated/0/Android/data/com.excean.splay/gameplugins/com.innersloth.spacemafia/files/.BepInEx/plugins/
+```
+
+How to tell: the game's own `player.amogus`, `settings.amogus` and `regionInfo.json` live in that
+`files/` folder, and on Android `persistentDataPath` equals `getExternalFilesDir(null)`, so
+`.BepInEx` is always created next to them.
+
+1. Install the patched APK **inside the container and launch it once**, let the payload unpack.
+2. Then copy plugins into `plugins/` with a tool that can write `Android/data` (MT Manager with SAF
+   grant, or the container's own file browser).
+3. Relaunch; `LogOutput.log` should end with `Chainloader startup complete`.
+
+Diagnostics: no `.BepInEx` means the stub never ran (check you installed the patched build); no
+`LogOutput.log` but a `boot.log` means injection worked and it failed during unpack or root
+resolution — read the `external candidate:` line; no `boot.log` at all means `JNI_OnLoad` was never
+reached.
+
+Note: `/storage/emulated/0/.com.excean.splay` (leading dot, hidden) is the container's virtual sdcard
+root and only holds `apk/`, `extra/`, `game_res/` — it is not the plugin folder.
 
 ### Legal
 
