@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+*.apk
+*.so
+*.dex
+*.jar
+!src/**/*.java
+logs/
