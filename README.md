@@ -151,7 +151,7 @@ src/java/            SafBridge.java：SAF Fragment，结果写文件
 ### 声明
 
 仅用于学习和自己设备的 Mod 开发。请勿分发游戏本体或整合包；使用前请确认符合游戏的
-服务条款与当地法律。代码以 LGPL-2.1 许可发布（与上游 BepInEx 保持一致），与 Innersloth、BepInEx 团队无隶属关系。
+服务条款与当地法律。代码以 MIT 许可发布，与 Innersloth、BepInEx 团队无隶属关系。
 
 ---
 
@@ -271,5 +271,5 @@ root and only holds `apk/`, `extra/`, `game_res/` — it is not the plugin folde
 ### Legal
 
 For learning and modding your own device only. Do not redistribute the game or bundled APKs.
-Check the game's Terms of Service and your local law before use. Code is LGPL-2.1 licensed (matching upstream BepInEx); not
+Check the game's Terms of Service and your local law before use. Code is MIT licensed; not
 affiliated with Innersloth or the BepInEx team.
